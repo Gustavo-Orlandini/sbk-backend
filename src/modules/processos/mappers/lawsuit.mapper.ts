@@ -3,16 +3,9 @@ import { LawsuitSummaryDto } from '../dto/lawsuit-summary.dto';
 import { LawsuitDetailDto } from '../dto/lawsuit-detail.dto';
 import { ProceedingSelector } from '../rules/proceeding-selector';
 
-/**
- * Mapper responsible for transforming raw lawsuit data (from JSON) into DTOs
- * for API responses. Handles normalization, data extraction, and edge cases.
- */
 export class LawsuitMapper {
     private static readonly MAX_REPRESENTATIVES_PER_PARTY = 5;
 
-    /**
-     * Maps a raw lawsuit to a summary DTO
-     */
     static toSummary(lawsuit: LawsuitRaw): LawsuitSummaryDto {
         const currentProceeding = ProceedingSelector.selectCurrentProceeding(
             lawsuit.tramitacoes,
@@ -20,7 +13,6 @@ export class LawsuitMapper {
 
         const parties = this.collectParties(lawsuit.tramitacoes, currentProceeding);
         const { activeParties, passiveParties } = this.separatePartiesByRole(parties);
-
         const currentDegree = this.extractDegree(currentProceeding.grau);
         const mainClass = this.extractMainClass(currentProceeding);
         const mainSubject = this.extractMainSubject(currentProceeding);
@@ -46,9 +38,6 @@ export class LawsuitMapper {
         };
     }
 
-    /**
-     * Maps a raw lawsuit to a detail DTO
-     */
     static toDetail(lawsuit: LawsuitRaw): LawsuitDetailDto {
         const currentProceeding = ProceedingSelector.selectCurrentProceeding(
             lawsuit.tramitacoes,
@@ -56,7 +45,6 @@ export class LawsuitMapper {
 
         const parties = this.collectParties(lawsuit.tramitacoes, currentProceeding);
         const mappedParties = this.mapPartiesToDto(parties);
-
         const currentDegree = this.extractDegree(currentProceeding.grau);
         const classes = this.extractClasses(currentProceeding);
         const subjects = this.extractSubjects(currentProceeding);
@@ -87,9 +75,6 @@ export class LawsuitMapper {
         };
     }
 
-    /**
-     * Collects parties from all proceedings, with fallback to current proceeding
-     */
     private static collectParties(
         proceedings: ProceedingRaw[],
         currentProceeding: ProceedingRaw,
@@ -98,9 +83,6 @@ export class LawsuitMapper {
         return allParties.length > 0 ? allParties : currentProceeding.partes || [];
     }
 
-    /**
-     * Separates parties by role (active/passive) and returns only names
-     */
     private static separatePartiesByRole(parties: PartyRaw[]): {
         activeParties: string[];
         passiveParties: string[];
@@ -118,9 +100,6 @@ export class LawsuitMapper {
         return { activeParties, passiveParties };
     }
 
-    /**
-     * Maps parties to DTO format with limited representatives
-     */
     private static mapPartiesToDto(parties: PartyRaw[]) {
         return parties.map((party) => ({
             nome: party.nome,
@@ -135,19 +114,13 @@ export class LawsuitMapper {
         }));
     }
 
-    /**
-     * Normalizes polo from uppercase to lowercase enum
-     */
     private static normalizePolo(polo: string): 'ativo' | 'passivo' {
         const normalized = polo.toLowerCase();
         return normalized === 'ativo' || normalized === 'passivo'
             ? (normalized as 'ativo' | 'passivo')
-            : 'ativo'; // Default fallback
+            : 'ativo';
     }
 
-    /**
-     * Extracts degree from grau (can be object or string)
-     */
     private static extractDegree(
         grau: string | { sigla?: string; numero?: number },
     ): string {
@@ -157,9 +130,6 @@ export class LawsuitMapper {
         return typeof grau === 'string' ? grau : '';
     }
 
-    /**
-     * Extracts main class description, returns null if not available
-     */
     private static extractMainClass(proceeding: ProceedingRaw): string | null {
         if (!proceeding.classe || proceeding.classe.length === 0) {
             return null;
@@ -168,9 +138,6 @@ export class LawsuitMapper {
         return firstClass?.descricao?.trim() || null;
     }
 
-    /**
-     * Extracts main subject description, returns null if not available
-     */
     private static extractMainSubject(proceeding: ProceedingRaw): string | null {
         if (!proceeding.assunto || proceeding.assunto.length === 0) {
             return null;
@@ -179,9 +146,6 @@ export class LawsuitMapper {
         return firstSubject?.descricao?.trim() || null;
     }
 
-    /**
-     * Extracts all classes as string array
-     */
     private static extractClasses(proceeding: ProceedingRaw): string[] {
         if (!proceeding.classe || proceeding.classe.length === 0) {
             return [];
@@ -191,9 +155,6 @@ export class LawsuitMapper {
             .filter((desc): desc is string => Boolean(desc));
     }
 
-    /**
-     * Extracts all subjects as string array
-     */
     private static extractSubjects(proceeding: ProceedingRaw): string[] {
         if (!proceeding.assunto || proceeding.assunto.length === 0) {
             return [];
@@ -203,9 +164,6 @@ export class LawsuitMapper {
             .filter((desc): desc is string => Boolean(desc));
     }
 
-    /**
-     * Extracts court name from court object
-     */
     private static extractCourt(
         court?: { id?: number; nome?: string } | null,
     ): string | null {
@@ -216,9 +174,6 @@ export class LawsuitMapper {
         return trimmed.length > 0 ? trimmed : null;
     }
 
-    /**
-     * Extracts court from last movement
-     */
     private static extractLastMovementCourt(proceeding: ProceedingRaw): string | null {
         if (!proceeding.ultimoMovimento?.orgaoJulgador) {
             return null;
@@ -227,9 +182,6 @@ export class LawsuitMapper {
         return this.extractCourt(firstCourt);
     }
 
-    /**
-     * Extracts movement code and converts to string
-     */
     private static extractMovementCode(
         code?: number | string | null,
     ): string | null {

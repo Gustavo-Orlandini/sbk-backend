@@ -112,7 +112,6 @@ describe('ProceedingSelector', () => {
                     ativo: true,
                     classe: [{ codigo: 1, descricao: 'Classe 1' }],
                     assunto: [{ codigo: 1, descricao: 'Assunto 1' }],
-                    // No dataHoraUltimaDistribuicao
                 },
                 {
                     grau: { sigla: 'G2', nome: '2° Grau', numero: 2 },
@@ -160,7 +159,6 @@ describe('ProceedingSelector', () => {
 
             const result = ProceedingSelector.selectCurrentProceeding(proceedings);
 
-            // Should select G2 (most recent dataHoraUltimaDistribuicao)
             expect(result.grau.sigla).toBe('G2');
             expect(result.dataHoraUltimaDistribuicao).toBe('2023-12-01T10:00:00Z');
         });

@@ -167,7 +167,6 @@ describe('AppController (e2e)', () => {
 
     describe('GET /lawsuits/:caseNumber', () => {
         it('should return details of a specific lawsuit', () => {
-            // First, get a lawsuit number from the list
             return request(app.getHttpServer())
                 .get('/lawsuits?limit=1')
                 .expect(200)
@@ -186,7 +185,6 @@ describe('AppController (e2e)', () => {
                                 expect(res.body).toHaveProperty('partes');
                                 expect(res.body.numeroProcesso).toBe(caseNumber);
 
-                                // Validate tramitacaoAtual structure
                                 expect(res.body.tramitacaoAtual).toHaveProperty('grau');
                                 expect(res.body.tramitacaoAtual).toHaveProperty('orgaoJulgador');
                                 expect(res.body.tramitacaoAtual).toHaveProperty('classes');
@@ -196,7 +194,6 @@ describe('AppController (e2e)', () => {
                                 expect(Array.isArray(res.body.tramitacaoAtual.classes)).toBe(true);
                                 expect(Array.isArray(res.body.tramitacaoAtual.assuntos)).toBe(true);
 
-                                // Validate partes structure
                                 expect(Array.isArray(res.body.partes)).toBe(true);
                                 if (res.body.partes.length > 0) {
                                     const party = res.body.partes[0];
@@ -208,7 +205,6 @@ describe('AppController (e2e)', () => {
                                     expect(Array.isArray(party.representantes)).toBe(true);
                                 }
 
-                                // Validate ultimoMovimento structure (if present)
                                 if (res.body.ultimoMovimento) {
                                     expect(res.body.ultimoMovimento).toHaveProperty('data');
                                     expect(res.body.ultimoMovimento).toHaveProperty('descricao');

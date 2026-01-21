@@ -7,10 +7,8 @@ import { HttpExceptionFilter } from './shared/errors/http-exception.filter';
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
 
-    // Global exception filter
     app.useGlobalFilters(new HttpExceptionFilter());
 
-    // Global validation pipe
     app.useGlobalPipes(
         new ValidationPipe({
             whitelist: true,
@@ -19,10 +17,8 @@ async function bootstrap() {
         }),
     );
 
-    // CORS
     app.enableCors();
 
-    // Swagger configuration
     const config = new DocumentBuilder()
         .setTitle('SBK Test Backend - Legal Lawsuits API')
         .setDescription('REST API for legal lawsuits consultation')
